@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Income &amp; Expense Tracker</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="container header-content">
+      <div class="brand">
+        <span class="brand-icon"></span>
+        <div>
+          <h1>Income &amp; Expense Tracker</h1>
+          <p class="subtitle">Track your cash flow, categories, and balance</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="export-csv-btn" class="btn btn-secondary"
+          title="Download all transactions as a CSV file">
+          Export CSV
+        </button>
+        <button type="button" id="theme-toggle-btn" class="btn btn-secondary" aria-pressed="false"
+          aria-label="Switch to dark mode">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <section class="summary-section" aria-labelledby="summary-heading">
+      <h2 id="summary-heading" class="sr-only">Financial Summary</h2>
+
+      <div class="summary-grid">
+        <article class="summary-card balance-card">
+          <div class="card-header">
+            <h3>Current Balance</h3>
+            <span class="card-badge">Net</span>
+          </div>
+          <p id="total-balance" class="card-amount">₹0.00</p>
+
+          <div class="currency-converter">
+            <label for="target-currency" class="sr-only">Convert balance to currency</label>
+            <select id="target-currency" class="currency-select">
+              <option value="USD">USD ($)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="JPY">JPY (¥)</option>
+            </select>
+            <span id="converted-balance" class="converted-value">Loading rate...</span>
+          </div>
+        </article>
+
+        <article class="summary-card income-card">
+          <div class="card-header">
+            <h3>Total Income</h3>
+            <span class="card-badge income-badge">+ In</span>
+          </div>
+          <p id="total-income" class="card-amount income-text">₹0.00</p>
+        </article>
+
+        <article class="summary-card expense-card">
+          <div class="card-header">
+            <h3>Total Expenses</h3>
+            <span class="card-badge expense-badge">- Out</span>
+          </div>
+          <p id="total-expenses" class="card-amount expense-text">₹0.00</p>
+        </article>
+      </div>
+    </section>
+
+    <div class="dashboard-grid">
+      <div class="left-column">
+        <section class="card form-section" aria-labelledby="form-heading">
+          <h2 id="form-heading">Add Transaction</h2>
+
+          <form id="transaction-form" novalidate>
+            <div class="form-group">
+              <label for="description">Description</label>
+              <input type="text" id="description" name="description" placeholder="e.g., Monthly Salary, Groceries"
+                maxlength="60" required />
+              <span id="description-error" class="error-message" role="alert"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="amount">Amount (₹)</label>
+                <input type="number" id="amount" name="amount" placeholder="0.00" step="0.01" min="0.01" required />
+                <span id="amount-error" class="error-message" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="type">Type</label>
+                <select id="type" name="type" required>
+                  <option value="">-- Select Type --</option>
+                  <option value="income">Income</option>
+                  <option value="expense">Expense</option>
+                </select>
+                <span id="type-error" class="error-message" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                  <option value="">-- Select Category --</option>
+                </select>
+                <span id="category-error" class="error-message" role="alert"></span>
+              </div>
+
+              <div class="form-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" name="date" required />
+                <span id="date-error" class="error-message" role="alert"></span>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                Add Transaction
+              </button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary hidden">
+                Cancel Edit
+              </button>
+            </div>
+          </form>
+        </section>
+
+        <section class="card chart-section" aria-labelledby="chart-heading">
+          <div class="section-header-row">
+            <h2 id="chart-heading">Category Breakdown</h2>
+            <div class="chart-toggle" role="group" aria-label="Breakdown type">
+              <button type="button" class="chip-btn active" data-chart-type="expense">
+                Expenses
+              </button>
+              <button type="button" class="chip-btn" data-chart-type="income">
+                Income
+              </button>
+            </div>
+          </div>
+
+          <div id="category-chart" class="category-chart">
+          </div>
+        </section>
+      </div>
+
+      <section class="card history-section" aria-labelledby="history-heading">
+        <div class="section-header-row">
+          <h2 id="history-heading">Transaction History</h2>
+          <span id="transaction-count" class="count-pill">0 items</span>
+        </div>
+
+        <div class="filters-bar">
+          <div class="filter-group">
+            <label for="filter-type">Type</label>
+            <select id="filter-type">
+              <option value="all">All Types</option>
+              <option value="income">Income Only</option>
+              <option value="expense">Expenses Only</option>
+            </select>
+          </div>
+
+          <div class="filter-group">
+            <label for="filter-category">Category</label>
+            <select id="filter-category">
+              <option value="all">All Categories</option>
+            </select>
+          </div>
+
+          <div class="filter-group search-group">
+            <label for="search-input">Search</label>
+            <input type="search" id="search-input" placeholder="Search description..." />
+          </div>
+        </div>
+
+        <div id="empty-state" class="empty-state">
+          <p class="empty-icon" aria-hidden="true">📒</p>
+          <h3>No transactions yet</h3>
+          <p id="empty-state-text">
+            Add your first income or expense using the form to start tracking your balance.
+          </p>
+        </div>
+
+        <ul id="transaction-list" class="transaction-list" aria-live="polite">
+        </ul>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>Milestone Project 1 &mdash; Income &amp; Expense Tracker</p>
+      <p>Data is saved automatically in your browser (<code>localStorage</code>).</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
